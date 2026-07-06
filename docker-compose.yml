@@ -1,0 +1,84 @@
+services:
+
+  nginx:
+    build:
+      context: ./docker/nginx_config
+      dockerfile: Dockerfile
+    container_name: nginx
+    ports:
+      - "8080:80"
+    depends_on:
+      - app
+    volumes:
+      - ./my-sin:/var/www/html:ro
+    networks:
+      - distributed_network
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: laravel_app
+    working_dir: /var/www/html
+    depends_on:
+      - postgres_cabang1
+      - postgres_cabang2
+      - postgres_cabang3
+    volumes:
+      - ./my-sin:/var/www/html
+    networks:
+      - distributed_network
+
+  postgres_cabang1:
+    image: postgres:16
+    container_name: postgres_cabang1
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: cabang1_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres1_data:/var/lib/postgresql/data
+      - ./docker/postgres/cabang1:/docker-entrypoint-initdb.d
+    networks:
+      - distributed_network
+
+  postgres_cabang2:
+    image: postgres:16
+    container_name: postgres_cabang2
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: cabang2_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres2_data:/var/lib/postgresql/data
+      - ./docker/postgres/cabang2:/docker-entrypoint-initdb.d
+    networks:
+      - distributed_network
+
+  postgres_cabang3:
+    image: postgres:16
+    container_name: postgres_cabang3
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: cabang3_db
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres3_data:/var/lib/postgresql/data
+      - ./docker/postgres/cabang3:/docker-entrypoint-initdb.d
+    networks:
+      - distributed_network
+
+volumes:
+  postgres1_data:
+  postgres2_data:
+  postgres3_data:
+
+networks:
+  distributed_network:
+    driver: bridge
